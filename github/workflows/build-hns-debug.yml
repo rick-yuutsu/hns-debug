@@ -1,0 +1,33 @@
+name: Compilar Heart & Soul com debug
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código-fonte
+        uses: actions/checkout@v4
+        with:
+          repository: PokemonHnS-Development/pokehns-expansion
+          ref: Release-v2.0.6
+          fetch-depth: 0
+
+      - name: Instalar o compilador
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev python3
+
+      - name: Conferir se o debug está ligado
+        run: grep -E "define +DEBUG_(OVERWORLD_MENU|BATTLE_MENU) +TRUE" include/config/debug.h
+
+      - name: Compilar
+        run: make hns -j$(nproc) -O
+
+      - name: Disponibilizar o .gba
+        uses: actions/upload-artifact@v4
+        with:
+          name: heart-and-soul-debug
+          path: pokehns.gba
+          if-no-files-found: error
